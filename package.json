@@ -1,0 +1,13 @@
+{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "description": "CLI\u3068\u30d6\u30e9\u30a6\u30b6\u4e21\u5bfe\u5fdc\u306eTODO\u30a2\u30d7\u30ea",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test/todo.test.js"
+  },
+  "keywords": ["todo", "cli", "browser"],
+  "author": "",
+  "license": "MIT"
+}
