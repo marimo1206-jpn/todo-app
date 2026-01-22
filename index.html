@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODO App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    .stats {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+    }
+
+    .stat-item {
+      padding: 0 10px;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #3498db;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .add-form input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .add-form input:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    .add-form button {
+      padding: 12px 24px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-form button:hover {
+      background: #2980b9;
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border: 2px solid #ddd;
+      background: #fff;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: #3498db;
+    }
+
+    .filter-btn.active {
+      background: #3498db;
+      color: #fff;
+      border-color: #3498db;
+    }
+
+    .todo-list {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .todo-item:last-child {
+      border-bottom: none;
+    }
+
+    .todo-item.completed .todo-title {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .todo-checkbox {
+      width: 24px;
+      height: 24px;
+      margin-right: 15px;
+      cursor: pointer;
+    }
+
+    .todo-title {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    .todo-delete {
+      padding: 8px 12px;
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .todo-delete:hover {
+      background: #c0392b;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .clear-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: #95a5a6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .clear-btn:hover {
+      background: #7f8c8d;
+    }
+
+    .error {
+      background: #fee;
+      color: #c00;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>TODO App</h1>
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-number" id="totalCount">0</div>
+        <div class="stat-label">全タスク</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="completedCount">0</div>
+        <div class="stat-label">完了</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" id="pendingCount">0</div>
+        <div class="stat-label">未完了</div>
+      </div>
+    </div>
+
+    <div id="errorMessage" class="error" style="display: none;"></div>
+
+    <form class="add-form" id="addForm">
+      <input type="text" id="todoInput" placeholder="新しいタスクを入力..." maxlength="100">
+      <button type="submit">追加</button>
+    </form>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">全て</button>
+      <button class="filter-btn" data-filter="pending">未完了</button>
+      <button class="filter-btn" data-filter="done">完了</button>
+    </div>
+
+    <div class="todo-list" id="todoList">
+      <div class="empty-message">タスクがありません</div>
+    </div>
+
+    <button class="clear-btn" id="clearBtn">全て削除</button>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="todo.js"></script>
+  <script src="storage.js"></script>
+  <script>
+    (function() {
+      'use strict';
+
+      var state = {
+        todos: [],
+        filter: 'all'
+      };
+
+      var elements = {
+        addForm: document.getElementById('addForm'),
+        todoInput: document.getElementById('todoInput'),
+        todoList: document.getElementById('todoList'),
+        clearBtn: document.getElementById('clearBtn'),
+        errorMessage: document.getElementById('errorMessage'),
+        totalCount: document.getElementById('totalCount'),
+        completedCount: document.getElementById('completedCount'),
+        pendingCount: document.getElementById('pendingCount'),
+        filterBtns: document.querySelectorAll('.filter-btn')
+      };
+
+      function showError(message) {
+        elements.errorMessage.textContent = message;
+        elements.errorMessage.style.display = 'block';
+        setTimeout(function() {
+          elements.errorMessage.style.display = 'none';
+        }, 3000);
+      }
+
+      function updateStats() {
+        var total = state.todos.length;
+        var completed = filterByStatus(state.todos, true).length;
+        var pending = total - completed;
+
+        elements.totalCount.textContent = total;
+        elements.completedCount.textContent = completed;
+        elements.pendingCount.textContent = pending;
+      }
+
+      function getFilteredTodos() {
+        switch (state.filter) {
+          case 'done':
+            return filterByStatus(state.todos, true);
+          case 'pending':
+            return filterByStatus(state.todos, false);
+          default:
+            return getAllTodos(state.todos);
+        }
+      }
+
+      function renderTodoItem(todo) {
+        var item = document.createElement('div');
+        item.className = 'todo-item' + (todo.completed ? ' completed' : '');
+        item.dataset.id = todo.id;
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'todo-checkbox';
+        checkbox.checked = todo.completed;
+
+        var title = document.createElement('span');
+        title.className = 'todo-title';
+        title.textContent = todo.title;
+
+        var deleteBtn = document.createElement('button');
+        deleteBtn.className = 'todo-delete';
+        deleteBtn.textContent = '削除';
+
+        item.appendChild(checkbox);
+        item.appendChild(title);
+        item.appendChild(deleteBtn);
+
+        return item;
+      }
+
+      function render() {
+        var filtered = getFilteredTodos();
+
+        elements.todoList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-message';
+          empty.textContent = MESSAGES.NO_TODOS;
+          elements.todoList.appendChild(empty);
+        } else {
+          for (var i = 0; i < filtered.length; i++) {
+            elements.todoList.appendChild(renderTodoItem(filtered[i]));
+          }
+        }
+
+        updateStats();
+      }
+
+      function handleAdd(e) {
+        e.preventDefault();
+        var title = elements.todoInput.value;
+
+        try {
+          var newTodo = createTodo(title);
+          state.todos.push(newTodo);
+          Storage.save(state.todos);
+          elements.todoInput.value = '';
+          render();
+        } catch (error) {
+          showError(error.message);
+        }
+      }
+
+      function handleToggle(id) {
+        try {
+          state.todos = toggleComplete(state.todos, id);
+          Storage.save(state.todos);
+          render();
+        } catch (error) {
+          showError(error.message);
+        }
+      }
+
+      function handleDelete(id) {
+        if (!confirm(MESSAGES.CONFIRM_DELETE)) {
+          return;
+        }
+
+        try {
+          state.todos = deleteTodo(state.todos, id);
+          Storage.save(state.todos);
+          render();
+        } catch (error) {
+          showError(error.message);
+        }
+      }
+
+      function handleClear() {
+        if (state.todos.length === 0) {
+          return;
+        }
+
+        if (!confirm(MESSAGES.CONFIRM_CLEAR)) {
+          return;
+        }
+
+        state.todos = [];
+        Storage.clear();
+        render();
+      }
+
+      function handleFilter(filter) {
+        state.filter = filter;
+
+        for (var i = 0; i < elements.filterBtns.length; i++) {
+          var btn = elements.filterBtns[i];
+          if (btn.dataset.filter === filter) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+
+        render();
+      }
+
+      function handleListClick(e) {
+        var target = e.target;
+        var item = target.closest('.todo-item');
+        if (!item) return;
+
+        var id = item.dataset.id;
+
+        if (target.classList.contains('todo-checkbox')) {
+          handleToggle(id);
+        } else if (target.classList.contains('todo-delete')) {
+          handleDelete(id);
+        }
+      }
+
+      function handleFilterClick(e) {
+        if (e.target.classList.contains('filter-btn')) {
+          handleFilter(e.target.dataset.filter);
+        }
+      }
+
+      function init() {
+        state.todos = Storage.load();
+
+        elements.addForm.addEventListener('submit', handleAdd);
+        elements.todoList.addEventListener('click', handleListClick);
+        elements.clearBtn.addEventListener('click', handleClear);
+
+        for (var i = 0; i < elements.filterBtns.length; i++) {
+          elements.filterBtns[i].addEventListener('click', handleFilterClick);
+        }
+
+        render();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
