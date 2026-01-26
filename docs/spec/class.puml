@@ -1,0 +1,100 @@
+@startuml class
+title TODOアプリ - クラス図
+
+skinparam classAttributeIconSize 0
+
+package "データ構造" {
+    class Todo {
+        +id: string
+        +title: string
+        +completed: boolean
+        +createdAt: string
+        +updatedAt: string
+    }
+}
+
+package "CLI版 (src/)" {
+    class "todo.js" as TodoCore {
+        +MAX_TITLE_LENGTH: number
+        --
+        +generateId(): string
+        +createTodo(title): Todo
+        +getAllTodos(todos): Todo[]
+        +getTodoById(todos, id): Todo
+        +updateTodo(todos, id, updates): Todo[]
+        +deleteTodo(todos, id): Todo[]
+        +toggleComplete(todos, id): Todo[]
+        +filterByStatus(todos, completed): Todo[]
+    }
+
+    class "index.js" as CLI {
+        -DATA_FILE: string
+        --
+        -loadTodos(): Todo[]
+        -saveTodos(todos): void
+        -formatTodo(todo): string
+        -showHelp(): void
+        +handleAdd(args): void
+        +handleList(filter): void
+        +handleDone(id): void
+        +handleDelete(id): void
+        +handleClear(): void
+        +handleStats(): void
+        +main(): void
+    }
+
+    CLI --> TodoCore : require
+    CLI --> "todos.json" : 読み書き
+}
+
+package "ブラウザ版 (docs/)" {
+    class "config.js" as Config {
+        +CONFIG.STORAGE_KEY: string
+        +CONFIG.MAX_TITLE_LENGTH: number
+        +MESSAGES.EMPTY_TITLE: string
+        +MESSAGES.TITLE_TOO_LONG: string
+        +MESSAGES.NO_TODOS: string
+        +MESSAGES.CONFIRM_CLEAR: string
+        +MESSAGES.CONFIRM_DELETE: string
+    }
+
+    class "storage.js" as Storage {
+        +load(): Todo[]
+        +save(todos): boolean
+        +clear(): boolean
+    }
+
+    class "todo.js" as TodoBrowser {
+        +generateId(): string
+        +createTodo(title): Todo
+        +getAllTodos(todos): Todo[]
+        +getTodoById(todos, id): Todo
+        +updateTodo(todos, id, updates): Todo[]
+        +deleteTodo(todos, id): Todo[]
+        +toggleComplete(todos, id): Todo[]
+        +filterByStatus(todos, completed): Todo[]
+    }
+
+    class "index.html" as UI {
+        -todos: Todo[]
+        -currentFilter: string
+        --
+        -init(): void
+        -render(): void
+        -handleAddTodo(): void
+        -handleToggle(id): void
+        -handleDelete(id): void
+        -handleClearAll(): void
+        -handleFilterChange(filter): void
+        -updateStats(): void
+    }
+
+    UI --> Config : 参照
+    UI --> Storage : 使用
+    UI --> TodoBrowser : 使用
+    Storage --> Config : 参照
+    TodoBrowser --> Config : 参照
+    Storage --> "localStorage" : 読み書き
+}
+
+@enduml

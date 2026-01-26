@@ -1,0 +1,29 @@
+@startuml activity
+title タスク追加 - アクティビティ図
+
+start
+:タスク名を入力;
+:追加ボタンをクリック;
+
+if (タスク名が空？) then (yes)
+    :エラーメッセージ表示;
+    stop
+else (no)
+endif
+
+if (文字数 > 100？) then (yes)
+    :エラーメッセージ表示;
+    stop
+else (no)
+endif
+
+:IDを生成;
+:Todoオブジェクトを作成;
+:配列に追加;
+:localStorageに保存;
+:画面を再描画;
+:統計を更新;
+
+stop
+
+@enduml

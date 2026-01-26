@@ -1,0 +1,41 @@
+@startuml sequence_add
+title タスク追加の処理フロー
+
+actor ユーザー as User
+participant "index.html" as UI
+participant "todo.js" as Todo
+participant "storage.js" as Storage
+participant "localStorage" as LS
+
+== 初期化 ==
+User -> UI : ページを開く
+activate UI
+UI -> Storage : load()
+activate Storage
+Storage -> LS : getItem()
+LS --> Storage : JSON文字列
+Storage --> UI : Todo[]
+deactivate Storage
+UI -> UI : render()
+deactivate UI
+
+== タスク追加 ==
+User -> UI : タスク入力 + 追加ボタン
+activate UI
+UI -> Todo : createTodo(title)
+activate Todo
+Todo -> Todo : バリデーション
+Todo -> Todo : generateId()
+Todo --> UI : 新しいTodoオブジェクト
+deactivate Todo
+UI -> UI : todos.push(newTodo)
+UI -> Storage : save(todos)
+activate Storage
+Storage -> LS : setItem(JSON)
+Storage --> UI : true
+deactivate Storage
+UI -> UI : render()
+UI -> UI : updateStats()
+deactivate UI
+
+@enduml

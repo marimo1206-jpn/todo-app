@@ -1,0 +1,35 @@
+@startuml usecase
+title TODOアプリ - ユースケース図
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "ユーザー" as User
+
+rectangle "TODOアプリ" {
+    usecase "タスクを追加する" as UC1
+    usecase "タスク一覧を表示する" as UC2
+    usecase "タスクを完了にする" as UC3
+    usecase "タスクを削除する" as UC4
+    usecase "全タスクを削除する" as UC5
+    usecase "統計を表示する" as UC6
+    usecase "フィルタリングする" as UC7
+
+    UC2 <.. UC7 : <<extend>>
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+
+note right of UC7
+  フィルター種類:
+  - 全て
+  - 完了のみ
+  - 未完了のみ
+end note
+
+@enduml

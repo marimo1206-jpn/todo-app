@@ -1,0 +1,49 @@
+@startuml component
+title TODOアプリ - コンポーネント図
+
+skinparam componentStyle rectangle
+
+package "CLI版" {
+    [index.js] as CLI_MAIN
+    [todo.js] as CLI_TODO
+    database "todos.json" as JSON
+}
+
+package "ブラウザ版" {
+    [index.html] as HTML
+    [todo.js] as BR_TODO
+    [storage.js] as STORAGE
+    [config.js] as CONFIG
+    database "localStorage" as LS
+}
+
+package "テスト" {
+    [todo.test.js] as TEST
+}
+
+' CLI版の関係
+CLI_MAIN --> CLI_TODO : require
+CLI_MAIN --> JSON : 読み書き
+
+' ブラウザ版の関係
+HTML --> CONFIG : script
+HTML --> STORAGE : script
+HTML --> BR_TODO : script
+BR_TODO ..> CONFIG : 参照
+STORAGE ..> CONFIG : 参照
+STORAGE --> LS : 読み書き
+
+' テストの関係
+TEST --> CLI_TODO : require
+
+note bottom of CLI_TODO
+  純粋関数のみ
+  副作用なし
+end note
+
+note bottom of STORAGE
+  localStorageの
+  ラッパー
+end note
+
+@enduml
